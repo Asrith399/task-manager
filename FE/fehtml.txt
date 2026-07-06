@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Task Manager</title>
+</head>
+<body>
+
+  <h2>Task Manager</h2>
+
+  <input id="task" placeholder="Enter task"/>
+  <button onclick="addTask()">Add Task</button>
+
+  <h3>Task List</h3>
+  <ul id="list"></ul>
+
+  <h3>Logs</h3>
+  <ul id="logs"></ul>
+
+  <script>
+    const API_URL = "http://localhost:5000";
+
+    // ✅ Log function (UI + console)
+    function logMessage(message) {
+      const logs = document.getElementById("logs");
+
+      const li = document.createElement("li");
+      const time = new Date().toLocaleTimeString();
+
+      li.textContent = `[${time}] ${message}`;
+      logs.appendChild(li);
+
+      console.log(message);
+    }
+
+    // Load tasks from backend
+    async function loadTasks() {
+      logMessage("Fetching tasks...");
+
+      try {
+        const res = await fetch(API_URL + "/tasks");
+        const data = await res.json();
+
+        const list = document.getElementById("list");
+        list.innerHTML = "";
+
+        data.forEach(t => {
+          const li = document.createElement("li");
+          li.textContent = t.task;
+          list.appendChild(li);
+        });
+
+        logMessage("Tasks loaded successfully ✅");
+
+      } catch (err) {
+        console.error("Error loading tasks:", err);
+        logMessage("Error loading tasks ❌");
+      }
+    }
+
+    // Add task to backend
+    async function addTask() {
+      const taskInput = document.getElementById("task");
+      const task = taskInput.value;
+
+      if (!task) {
+        alert("Enter a task!");
+        return;
+      }
+
+      logMessage("Adding task: " + task);
+
+      try {
+        await fetch(API_URL + "/tasks", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ task: task })
+        });
+
+        logMessage("Task added successfully ✅");
+
+        taskInput.value = "";
+        loadTasks();
+
+      } catch (err) {
+        console.error("Error adding task:", err);
+        logMessage("Error adding task ❌");
+      }
+    }
+
+    // Load tasks on page load
+    loadTasks();
+  </script>
+
+</body>
+</html>
